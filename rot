@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 # alternate screen tech
 tput smcup
@@ -13,25 +13,26 @@ trap cleanup EXIT
 
 # TODO: make a config file to set a location + logic to edit it
 main_location=~/Videos
-cd ${main_location}
-
-# bs
 
 cols=$(tput cols)
 box_w=$((cols - 2))
 
-# header | maybe beautify? idk
-gum style \
-  --border rounded \
-  --border-foreground "#7c3aed" \
-  --align center \
-  --width "${box_w}" \
-  --padding "1 2" \
-  --margin "1 0" \
-  $'\e[1;38;2;224;108;117mR O T\e[0m\n\n\e[3;38;2;156;163;175mtime well spent decaying\e[0m'
-
 # TODO: add a back mech
 while true; do
+  # reset
+  cd ${main_location}
+  clear
+
+  # header | maybe beautify? idk
+  gum style \
+    --border rounded \
+    --border-foreground "#7c3aed" \
+    --align center \
+    --width "${box_w}" \
+    --padding "1 2" \
+    --margin "1 0" \
+    $'\e[1;38;2;224;108;117mR O T\e[0m\n\n\e[3;38;2;156;163;175mtime well spent decaying\e[0m'
+
   # show selection
   shows=()
   for i in */; do
@@ -40,7 +41,7 @@ while true; do
     shows+=("${x}")
   done
 
-  show=$(gum choose --header "Choose a show:" -- "${shows[@]}") || exit 0
+  show=$(gum choose --header "Choose a show:" -- "${shows[@]}") || continue
   cd "${show// /-}" || exit 1
 
   # if seasons directory then handle it
@@ -53,7 +54,7 @@ while true; do
       seasons+=("${x}")
     done
 
-    season=$(gum choose "${seasons[@]}") || exit 0
+    season=$(gum choose "${seasons[@]}") || continue
 
     cd "${season//Season /s}"
   fi
@@ -71,12 +72,9 @@ while true; do
     touch "./.last-ep"
     ep=$(gum choose "${eps[@]}")
   else
-    ep=$(gum choose --selected "$(<"./.last-ep")" -- "${eps[@]}") || exit 0
+    ep=$(gum choose --selected "$(<"./.last-ep")" -- "${eps[@]}") || continue
   fi
 
   echo ${ep} >"./.last-ep"
   gum spin -s points --title " Now playing: ${ep}" -- mpv "${ep}"
-
-  # reset
-  cd ${main_location}
 done
