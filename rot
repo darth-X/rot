@@ -15,7 +15,8 @@ trap cleanup EXIT
 
 dir_handle() {
   while true; do
-    echo "${faint}Define the folder containing videos of your desire. . . make sure it rots you!${reset}"
+    # maybe a red(or whatever color the title is) 'R O T S'?
+    echo "${faint}Define the folder containing videos of your desire... make sure it   R O T S   you!${reset}"
     loc=$(gum input --prompt "Video folder location (full path): " --placeholder "/home/user/Videos")
 
     if [ -d "${loc}" ]; then
@@ -29,7 +30,6 @@ dir_handle() {
   done
 }
 
-# TODO: logic to edit it
 mkdir -p "${HOME}/.config/rot"
 
 if [[ ! -f "${HOME}/.config/rot/vid_loc.txt" ]]; then
