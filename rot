@@ -4,15 +4,42 @@
 tput smcup
 tput civis
 
+faint=$(tput dim)
+reset=$(tput sgr0)
+
 cleanup() {
   tput cnorm
   tput rmcup
-  clear
 }
 trap cleanup EXIT
 
-# TODO: make a config file to set a location + logic to edit it
-main_location=~/Videos
+dir_handle() {
+  while true; do
+    echo "${faint}You dont have a folder defined for videos...${reset}"
+    loc=$(gum input --prompt "Video folder location (full path): " --placeholder "")
+
+    if [ -d "${loc}" ]; then
+      touch "${HOME}/.config/rot/vid_loc.txt"
+      echo "${loc}" >"${HOME}/.config/rot/vid_loc.txt"
+      break
+    fi
+
+    clear
+    echo "${faint}invalid directory${reset}"
+  done
+}
+
+# TODO: logic to edit it
+mkdir -p "${HOME}/.config/rot"
+
+if [[ ! -f "${HOME}/.config/rot/vid_loc.txt" ]]; then
+  dir_handle
+else
+  if [[ ! -s "${HOME}/.config/rot/vid_loc.txt" ]]; then
+    dir_handle
+  fi
+fi
+main_location=$(<"${HOME}/.config/rot/vid_loc.txt")
 
 cols=$(tput cols)
 box_w=$((cols - 2))
@@ -20,12 +47,12 @@ box_w=$((cols - 2))
 # TODO: add a back mech
 while true; do
   # reset
-  cd ${main_location}
+  cd "${main_location}/"
   clear
 
   # header | maybe beautify? idk
   gum style \
-    --border rounded \
+    --border double \
     --border-foreground "#7c3aed" \
     --align center \
     --width "${box_w}" \
