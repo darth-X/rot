@@ -10,6 +10,7 @@ reset=$(tput sgr0)
 cleanup() {
   tput cnorm
   tput rmcup
+  echo "See you~"
 }
 trap cleanup EXIT
 
@@ -68,12 +69,14 @@ while true; do
     shows+=("${x}")
   done
 
-  show=$(gum choose --header "Choose a show:" -- "${shows[@]}" "Edit videos folder") || continue
+  show=$(gum choose --header "Choose a show:" -- "${shows[@]}" "Edit videos folder" "Exit") || continue
 
   if [[ "$show" == "Edit videos folder" ]]; then
     dir_handle
     main_location=$(<"${HOME}/.config/rot/vid_loc.txt")
     continue
+  elif [[ "$show" == "Exit" ]]; then
+    exit
   fi
 
   cd "${show// /-}" || exit 1
@@ -102,6 +105,7 @@ while true; do
   done
 
   ep=""
+  # if the file pointed by .last-ep does not match, what happens? FIX it
   if [[ ! -f "./.last-ep" ]]; then
     touch "./.last-ep"
     ep=$(gum choose "${eps[@]}")
@@ -112,3 +116,6 @@ while true; do
   echo ${ep} >"./.last-ep"
   gum spin -s points --title " Now playing: ${ep}" -- mpv "${ep}"
 done
+
+# safe guard?
+exit
