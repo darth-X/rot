@@ -15,8 +15,8 @@ trap cleanup EXIT
 
 dir_handle() {
   while true; do
-    echo "${faint}You dont have a folder defined for videos...${reset}"
-    loc=$(gum input --prompt "Video folder location (full path): " --placeholder "")
+    echo "${faint}Define the folder containing videos of your desire. . . make sure it rots you!${reset}"
+    loc=$(gum input --prompt "Video folder location (full path): " --placeholder "/home/user/Videos")
 
     if [ -d "${loc}" ]; then
       touch "${HOME}/.config/rot/vid_loc.txt"
@@ -68,7 +68,14 @@ while true; do
     shows+=("${x}")
   done
 
-  show=$(gum choose --header "Choose a show:" -- "${shows[@]}") || continue
+  show=$(gum choose --header "Choose a show:" -- "${shows[@]}" "Edit videos folder") || continue
+
+  if [[ "$show" == "Edit videos folder" ]]; then
+    dir_handle
+    main_location=$(<"${HOME}/.config/rot/vid_loc.txt")
+    continue
+  fi
+
   cd "${show// /-}" || exit 1
 
   # if seasons directory then handle it
